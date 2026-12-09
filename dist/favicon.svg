@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="31" fill="#1f1a16"/>
+  <g fill="none" stroke="#3a312a" stroke-width="1.2">
+    <circle cx="32" cy="32" r="27"/><circle cx="32" cy="32" r="23.5"/><circle cx="32" cy="32" r="20"/><circle cx="32" cy="32" r="16.5"/>
+  </g>
+  <path d="M14 20a22 22 0 0 1 12-9" stroke="#ffffff30" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="12" fill="#c8552a" stroke="#e2a93b" stroke-width="2.5"/>
+  <text x="32" y="35.5" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="10" fill="#fbf4e4">B</text>
+</svg>
