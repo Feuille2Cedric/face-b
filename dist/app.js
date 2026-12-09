@@ -57,16 +57,22 @@ document.addEventListener('click', async e => {
 $('#profileButton').onclick = () => { profile = ''; localStorage.removeItem('faceb-profile'); load(); };
 function openSearch() { $('#searchDialog').showModal(); $('#query').focus(); }
 $('#openSearch').onclick = $('#emptyAdd').onclick = openSearch;
-$('#searchForm').onsubmit = e => {
-  e.preventDefault(); const q = $('#query').value.trim(); if (q.length < 2) { toast('Saisis au moins deux caractères.'); return; }
-  $('#results').innerHTML = '<p class="hint">Recherche en cours…</p>';
-  const callback = 'facebSearch' + Date.now(), script = document.createElement('script');
+let searchTimer = 0, searchSeq = 0, lastQuery = '';
+function runSearch(q) {
+  if (q === lastQuery) return; lastQuery = q;
+  const seq = ++searchSeq;
+  if (q.length < 2) { $('#results').classList.remove('loading'); $('#results').innerHTML = '<p class="hint">Vos résultats apparaîtront ici.</p>'; return; }
+  $('#results').classList.add('loading'); if (!$('#results .result')) $('#results').innerHTML = '<p class="hint">Recherche en cours…</p>';
+  const callback = 'facebSearch' + seq + '_' + Date.now(), script = document.createElement('script');
   const cleanup = () => { clearTimeout(timer); script.remove(); window[callback] = () => {}; setTimeout(() => delete window[callback], 30000); };
-  const fail = () => { cleanup(); $('#results').innerHTML = '<p class="hint">Recherche indisponible. Réessaie dans un instant.</p>'; };
+  const stale = () => seq !== searchSeq;
+  const fail = () => { cleanup(); if (stale()) return; lastQuery = ''; $('#results').classList.remove('loading'); $('#results').innerHTML = '<p class="hint">Recherche indisponible. Réessaie dans un instant.</p>'; };
   const timer = setTimeout(fail, 12000);
-  window[callback] = data => { cleanup(); if (data.error) { $('#results').textContent = 'Deezer est momentanément indisponible.'; return; } results = (data.data || []).filter(a => a.id && a.title && a.artist?.name); $('#results').innerHTML = results.length ? results.map((a,i) => `<div class="result"><img src="${esc(a.cover_medium || '')}" alt=""><div class="result-info"><strong>${esc(a.title)}</strong><small>${esc(a.artist.name)}</small></div><button data-add="${i}" ${albums.some(x => x.source_id === String(a.id)) ? 'disabled' : ''}>${albums.some(x => x.source_id === String(a.id)) ? 'Ajouté' : '＋ Ajouter'}</button></div>`).join('') : '<p class="hint">Aucun album trouvé. Essaie une autre recherche.</p>'; };
+  window[callback] = data => { cleanup(); if (stale()) return; $('#results').classList.remove('loading'); if (data.error) { lastQuery = ''; $('#results').textContent = 'Deezer est momentanément indisponible.'; return; } results = (data.data || []).filter(a => a.id && a.title && a.artist?.name); $('#results').innerHTML = results.length ? results.map((a,i) => `<div class="result"><img src="${esc(a.cover_medium || '')}" alt=""><div class="result-info"><strong>${esc(a.title)}</strong><small>${esc(a.artist.name)}</small></div><button data-add="${i}" ${albums.some(x => x.source_id === String(a.id)) ? 'disabled' : ''}>${albums.some(x => x.source_id === String(a.id)) ? 'Ajouté' : '＋ Ajouter'}</button></div>`).join('') : '<p class="hint">Aucun album trouvé. Essaie une autre recherche.</p>'; };
   script.onerror = fail; script.src = 'https://api.deezer.com/search/album?' + new URLSearchParams({q,limit:'20',output:'jsonp',callback}); document.head.append(script);
-};
+}
+$('#query').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => runSearch($('#query').value.trim()), 300); });
+$('#searchForm').onsubmit = e => { e.preventDefault(); clearTimeout(searchTimer); runSearch($('#query').value.trim()); };
 function draw() { const candidates = albums.filter(a => !a.listened); if (!candidates.length) { toast('Ajoute des albums à écouter avant le tirage.'); return; } const a = candidates[Math.floor(Math.random() * candidates.length)]; $('#drawResult').innerHTML = `<div class="draw-disc">${a.cover_url ? `<img src="${esc(a.cover_url)}" alt="Pochette de ${esc(a.title)}">` : '<span class="label"></span>'}</div><h3>${esc(a.title)}</h3><p>${esc(a.artist)}</p>`; if (!$('#drawDialog').open) $('#drawDialog').showModal(); }
 $('#draw').onclick = $('#redraw').onclick = draw;
 load().catch(error => { render(); $('#status').textContent = 'Connexion à Supabase impossible : ' + error.message; });

@@ -181,3 +181,4 @@ form label{color:var(--teal)}
   .filters button{padding:9px 12px;font-size:13px}
 }
 @media(max-width:750px){.welcome-art>span{display:none}}
+.results.loading{opacity:.55;transition:opacity .15s}
