@@ -1,6 +1,6 @@
 # Face B
 
-Une liste d'albums commune pour Noémie et Cédric. Sélectionnez un profil, recherchez des albums sur Deezer, ajoutez-les à la liste puis tirez au sort parmi les albums à écouter. Les filtres Noémie et Cédric limitent aussi le tirage à leurs propositions. Les albums écoutés restent visibles dans leur onglet et peuvent être remis dans la liste.
+Une liste d'albums personnelle pour Noémie et Cédric. Sélectionnez un profil, recherchez des albums sur Deezer, ajoutez-les à votre liste puis tirez au sort parmi vos albums à écouter. Les albums écoutés restent visibles dans leur onglet et peuvent être remis dans la liste. Chaque profil peut ajouter le même album et suivre son écoute indépendamment.
 
 ## Utilisation locale
 
